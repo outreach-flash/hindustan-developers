@@ -23,3 +23,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# unused hero videos (large)
+public/serene-meadows-hero.mp4
+public/Serene-Meadows-Hero_reel.mp4
