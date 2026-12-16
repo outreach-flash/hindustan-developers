@@ -77,7 +77,19 @@ const infoCards = [
             data-reveal-card
             class="mt-[40px] lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 bg-[var(--color-card)] rounded-[24px] border border-[#10183B]/5 shadow-[0_8px_30px_rgba(16,24,59,0.06)] p-[24px] lg:p-[40px]"
           >
-            <div class="space-y-[20px] lg:space-y-[24px]">
+            <div
+              id="brochure-banner"
+              class="hidden mb-[24px] rounded-[16px] border border-[var(--color-navy)]/10 bg-[var(--color-navy)]/[0.04] p-[16px] lg:p-[20px]"
+            >
+              <div class="text-[11px] font-semibold tracking-[0.16em] uppercase text-[var(--color-gold)]">
+                E-Brochure Download
+              </div>
+              <p class="mt-[6px] text-[14px] leading-[22px] text-[#10183B]/80">
+                Share your details to download the <strong>Serene Meadows</strong> brochure (16 pages, PDF). Our sales team will also connect with you on WhatsApp.
+              </p>
+            </div>
+
+            <div id="enquiry-fields" class="space-y-[20px] lg:space-y-[24px]">
               <div>
                 <label for="field-name" class={labelClass}
                   >Name<span class="text-[#C0392B]">*</span></label
@@ -146,6 +158,7 @@ const infoCards = [
                   >
                     <option>2 BHK at Serene Meadows</option>
                     <option>3 BHK at Serene Meadows</option>
+                    <option>Serene Meadows E-Brochure</option>
                     <option>General Enquiry</option>
                     <option>Business Enquiry</option>
                   </select>
@@ -243,6 +256,40 @@ const infoCards = [
                   aria-live="polite"
                 >
                 </p>
+              </div>
+            </div>
+
+            <div id="brochure-success" class="hidden py-[8px] text-center">
+              <div class="mx-auto w-[64px] h-[64px] rounded-full bg-[var(--color-navy)]/[0.06] text-[var(--color-navy)] flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <h2 class="mt-[20px] font-heading font-semibold text-[22px] lg:text-[26px] leading-[32px] text-[var(--color-navy)]">
+                <span id="brochure-thanks-name">Thank you</span>! Your brochure is ready.
+              </h2>
+              <p class="mt-[10px] mx-auto max-w-[340px] text-[13px] leading-[22px] text-[#10183B]/70">
+                Download the 16-page Serene Meadows brochure below. We've also opened WhatsApp so our team can share pricing and availability.
+              </p>
+              <a
+                id="brochure-download-btn"
+                href="/Serene%20Meadows%20Brochure%20V7%2016pages.pdf"
+                download="Serene-Meadows-Brochure.pdf"
+                class="mt-[28px] inline-flex no-underline items-center justify-center gap-[12px] h-[52px] pl-[26px] pr-[6px] rounded-full bg-[var(--color-navy)] text-white text-[14px] font-medium hover:bg-[#1b2452] transition-colors"
+              >
+                Download E-Brochure (PDF)
+                <span class="w-[40px] h-[40px] rounded-full bg-white text-[var(--color-navy)] flex items-center justify-center flex-shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </span>
+              </a>
+              <div class="mt-[20px]">
+                <a
+                  id="brochure-whatsapp-link"
+                  href="https://wa.me/918483951977"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[13px] font-medium text-[var(--color-navy)] underline underline-offset-4 hover:text-[var(--color-navy-mid)] transition-colors"
+                >
+                  WhatsApp didn't open? Click here to chat.
+                </a>
               </div>
             </div>
           </form>
@@ -437,10 +484,22 @@ const infoCards = [
   ) as HTMLButtonElement | null;
   const submitLabel = document.getElementById("enquiry-submit-label");
   const statusEl = document.getElementById("enquiry-status");
+  const brochureBanner = document.getElementById("brochure-banner");
+  const enquiryFields = document.getElementById("enquiry-fields");
+  const brochureSuccess = document.getElementById("brochure-success");
+  const brochureThanksName = document.getElementById("brochure-thanks-name");
+  const brochureWhatsappLink = document.getElementById(
+    "brochure-whatsapp-link",
+  ) as HTMLAnchorElement | null;
+
+  const UNLOCK_KEY = "sereneBrochureUnlocked";
+  const LEAD_NAME_KEY = "sereneBrochureLeadName";
+  const WHATSAPP_URL_KEY = "sereneBrochureWhatsappUrl";
+  const params = new URLSearchParams(window.location.search);
+  const isBrochureMode = params.get("canDownloadBrochure") === "true";
 
   // Auto-populate form fields from URL query parameters (e.g., from project CTAs or external links)
   if (form) {
-    const params = new URLSearchParams(window.location.search);
     const paramInterest = params.get("interest") || params.get("project");
     const paramName = params.get("name");
     const paramPhone = params.get("phone");
@@ -498,6 +557,55 @@ const infoCards = [
     statusEl.classList.add(ok ? "text-[#1E7E34]" : "text-[#C0392B]");
   }
 
+  function showBrochureSuccess(name: string, whatsappUrl?: string) {
+    try {
+      sessionStorage.setItem(UNLOCK_KEY, "true");
+      if (name) sessionStorage.setItem(LEAD_NAME_KEY, name);
+      if (whatsappUrl) sessionStorage.setItem(WHATSAPP_URL_KEY, whatsappUrl);
+      const savedUrl = sessionStorage.getItem(WHATSAPP_URL_KEY);
+      if (brochureWhatsappLink && (whatsappUrl || savedUrl)) {
+        brochureWhatsappLink.href = whatsappUrl || savedUrl!;
+      }
+    } catch {}
+
+    if (enquiryFields) enquiryFields.classList.add("hidden");
+    if (brochureBanner) brochureBanner.classList.add("hidden");
+    if (statusEl) statusEl.classList.add("hidden");
+    if (brochureThanksName) {
+      brochureThanksName.textContent = name ? `Thank you, ${name}` : "Thank you";
+    }
+    brochureSuccess?.classList.remove("hidden");
+    if (form) {
+      const smoother = (window as any).__smoother;
+      if (smoother) {
+        smoother.scrollTo(form, true, "top 100px");
+      } else {
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+    (window as any).ScrollTrigger?.refresh?.();
+  }
+
+  if (isBrochureMode) {
+    brochureBanner?.classList.remove("hidden");
+    if (submitLabel) submitLabel.textContent = "Get E-Brochure";
+
+    if (!params.get("interest") && !params.get("project") && form) {
+      const interestSelect = form.elements.namedItem(
+        "interest",
+      ) as HTMLSelectElement | null;
+      if (interestSelect) {
+        interestSelect.value = "Serene Meadows E-Brochure";
+      }
+    }
+
+    try {
+      if (sessionStorage.getItem(UNLOCK_KEY) === "true") {
+        showBrochureSuccess(sessionStorage.getItem(LEAD_NAME_KEY) || "");
+      }
+    } catch {}
+  }
+
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!form || !submitBtn) return;
@@ -523,7 +631,9 @@ const infoCards = [
       "─────────────────────────",
       "Hello Hindustan Developers Team,",
       "",
-      "I am interested in your property developments and would like to receive more details. Here are my enquiry details:",
+      isBrochureMode
+        ? "I would like to download the Serene Meadows E-Brochure and receive more details. Here are my enquiry details:"
+        : "I am interested in your property developments and would like to receive more details. Here are my enquiry details:",
       "",
       `👤 *Name:* ${name}`,
       `📞 *Phone:* ${phone}`,
@@ -543,6 +653,21 @@ const infoCards = [
 
     if (submitLabel) submitLabel.textContent = "Redirecting…";
     submitBtn.disabled = true;
+
+    if (isBrochureMode) {
+      showBrochureSuccess(name, whatsappUrl);
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      submitBtn.disabled = false;
+      if (submitLabel) submitLabel.textContent = "Get E-Brochure";
+      form.reset();
+      const interestSelect = form.elements.namedItem(
+        "interest",
+      ) as HTMLSelectElement | null;
+      if (interestSelect) {
+        interestSelect.value = "Serene Meadows E-Brochure";
+      }
+      return;
+    }
 
     showStatus(
       `Thank you, <strong>${name}</strong>! Redirecting you to WhatsApp… If it doesn't open automatically, <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="underline font-semibold hover:text-[var(--color-navy)]">click here to open WhatsApp</a>.`,
